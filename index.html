@@ -16,6 +16,7 @@ const unlock = async key => {
   store.set(key); document.open(); document.write(html); document.close();
 };
 $('f').onsubmit = e => { e.preventDefault(); unlock($('k').value.trim().toLowerCase()); };
+addEventListener('hashchange', () => { if (/^#k=/.test(location.hash)) location.reload(); });
 const h = /^#k=([a-z0-9-]+)$/.exec(location.hash); if (h) history.replaceState(null, '', location.pathname);
 const key = h ? h[1] : store.get(); key ? unlock(key) : ask();
 }
