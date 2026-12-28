@@ -8,7 +8,7 @@ const $ = id => document.getElementById(id), store = { get: () => { try { return
 const ask = (t = '') => { $('i').textContent = 'هذه الصفحة خاصة. افتحها باللينك الكامل المرسل لك، أو أدخل المفتاح.'; $('f').hidden = false; $('m').className = 'e'; $('m').textContent = t; $('k').focus(); };
 const unlock = async key => {
   $('f').hidden = true; $('m').textContent = ''; $('i').textContent = 'جارٍ الفتح…'; let b;
-  try { const r = await fetch('content.bin'); if (!r.ok) throw 0; b = new Uint8Array(await r.arrayBuffer()); } catch { return ask('تعذر تحميل الصفحة. تأكد من الاتصال وحاول مرة أخرى.'); }
+  try { const r = await fetch('content.bin', { cache: 'no-cache' }); if (!r.ok) throw 0; b = new Uint8Array(await r.arrayBuffer()); } catch { return ask('تعذر تحميل الصفحة. تأكد من الاتصال وحاول مرة أخرى.'); }
   let html, k; try {
     const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), 'PBKDF2', false, ['deriveKey']); k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 600000 }, raw, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     const z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, k, b.slice(28)); html = await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
